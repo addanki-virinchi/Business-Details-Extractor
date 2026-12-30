@@ -1,0 +1,27 @@
+Subject: Python & Data Engineer | Healthcare Automation | {company}
+
+Hi {company} Team,
+
+I'm Virinchi Addanki, a Software Engineer specializing in Python, data engineering, web scraping, AI automation, and full-stack development.
+
+I have experience working with a database of 9+ million healthcare professional records, handling data cleaning, deduplication, validation, enrichment, and database optimization using Python, SQL, and PostgreSQL.
+
+I've also built a UK healthcare recruitment automation platform that automates nursing shift bookings across multiple NHS trusts, including scheduling, monitoring, reporting, and payment integrations.
+
+My other projects include large-scale web scraping and ETL pipelines processing millions of records, AI-powered document extraction, and VocalLocal, a real-time speech transcription and translation platform supporting 20+ languages.
+
+My technical experience includes Python, FastAPI, Flask, Playwright, Selenium, Pandas, PostgreSQL, REST APIs, JavaScript, Docker, DigitalOcean, Render, Google Cloud, and AI integrations using OpenAI, Gemini, and Whisper.
+
+I'd love to explore how I can contribute to {company} through data engineering, recruitment automation, database management, AI solutions, or software development. I'm open to full-time remote roles, contract opportunities, and freelance projects.
+
+You can find my work here:
+Portfolio: https://virinchi-addanki.onrender.com/
+GitHub: https://github.com/addanki-virinchi
+LinkedIn: https://www.linkedin.com/in/virinchi-addanki/
+Resume: https://drive.google.com/file/d/1cz9LMupP6mCvwxj2xfo-qTqE_nt4tv74/view?usp=sharing
+
+Would you be open to a quick 15-minute call to discuss potential opportunities?
+You can reach me at +91 6300906085.
+
+Best regards,
+Virinchi Addanki

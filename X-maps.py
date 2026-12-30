@@ -4,16 +4,55 @@ from selenium.webdriver.support import expected_conditions as EC
 from selenium.common.exceptions import TimeoutException, NoSuchElementException, WebDriverException
 from selenium import webdriver
 from selenium.webdriver.chrome.options import Options as ChromeOptions
+from selenium.webdriver.chrome.service import Service
+from selenium.webdriver.common.selenium_manager import SeleniumManager
 import time
 import csv
 import pandas as pd
 import re
 import os
 import threading
+import subprocess
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
 # Global lock for thread-safe CSV writing
 csv_lock = threading.Lock()
+
+try:
+    import undetected_chromedriver as uc
+    UC_AVAILABLE = True
+except ImportError:
+    uc = None
+    UC_AVAILABLE = False
+
+CHROME_VERSION_MAIN = 158
+
+def get_chrome_version_main():
+    """Return the installed Chrome major version, or None if detection fails."""
+    commands = [
+        r'reg query "HKEY_CURRENT_USER\Software\Google\Chrome\BLBeacon" /v version',
+        r'reg query "HKEY_LOCAL_MACHINE\Software\Google\Chrome\BLBeacon" /v version',
+    ]
+
+    for command in commands:
+        try:
+            result = subprocess.run(command, shell=True, capture_output=True, text=True, timeout=10)
+            version_match = re.search(r'(\d+)\.(\d+)\.(\d+)\.(\d+)', result.stdout or "")
+            if version_match:
+                return int(version_match.group(1))
+        except Exception:
+            continue
+
+    chrome_path = r"C:\Users\91630\AppData\Local\Google\Chrome\Application\chrome.exe"
+    try:
+        if os.path.exists(chrome_path):
+            result = subprocess.run([chrome_path, "--version"], capture_output=True, text=True, timeout=10)
+            version_match = re.search(r'(\d+)\.(\d+)\.(\d+)\.(\d+)', result.stdout or "")
+            if version_match:
+                return int(version_match.group(1))
+        return None
+    except Exception:
+        return None
 
 def extract_coordinates_from_url(url):
     """Extract latitude and longitude coordinates from Google Maps URL"""
@@ -426,19 +465,62 @@ def scrape_data(url, driver, wait):
             'Longitude': longitude
         }
 
-def create_chrome_driver():
-    """Create a Chrome driver with optimized options"""
+def create_chrome_options():
+    """Create Chrome options shared by all driver bootstrap methods."""
     options = ChromeOptions()
     options.add_argument('--window-size=1920,1080')
     options.add_argument('--no-sandbox')
     options.add_argument('--disable-gpu')
     options.add_argument('--disable-extensions')
     options.add_argument('--enable-unsafe-swiftshader')
-    # Uncomment for headless mode:
-    # options.add_argument('--headless')
-    
-    driver = webdriver.Chrome(options=options)
-    return driver
+    options.add_argument('--headless=new')
+    return options
+
+def create_chrome_driver(thread_id=0):
+    """Create a Chrome driver without blindly reusing a stale PATH chromedriver."""
+    options = create_chrome_options()
+    chrome_version_main = get_chrome_version_main()
+
+    if chrome_version_main:
+        print(f"[Thread {thread_id}] Detected Chrome major version: {chrome_version_main}")
+
+    try:
+        paths = SeleniumManager().binary_paths(["--browser", "chrome"])
+        driver_path = paths.get("driver_path")
+        browser_path = paths.get("browser_path")
+
+        if browser_path:
+            options.binary_location = browser_path
+
+        if driver_path and os.path.exists(driver_path):
+            service = Service(executable_path=driver_path)
+            driver = webdriver.Chrome(service=service, options=options)
+            print(f"[Thread {thread_id}] Using ChromeDriver: {driver_path}")
+            return driver
+    except Exception as e:
+        print(f"[Thread {thread_id}] Selenium Manager bootstrap failed: {e}")
+
+    if UC_AVAILABLE:
+        try:
+            print(f"[Thread {thread_id}] Falling back to undetected-chromedriver")
+            return uc.Chrome(
+                options=options,
+                version_main=chrome_version_main,
+                headless=True,
+                use_subprocess=True,
+                user_multi_procs=True,
+            )
+        except Exception as e:
+            print(f"[Thread {thread_id}] undetected-chromedriver failed: {e}")
+
+    try:
+        print(f"[Thread {thread_id}] Falling back to default Selenium Chrome bootstrap")
+        return webdriver.Chrome(options=options)
+    except Exception as e:
+        raise RuntimeError(
+            "Unable to create a Chrome session. Remove the old chromedriver from PATH "
+            "or install a driver matching your Chrome version."
+        ) from e
 
 def process_single_url(url, output_filename, thread_id, total_urls, current_index):
     """Process a single URL in a thread-safe manner"""
@@ -450,7 +532,7 @@ def process_single_url(url, output_filename, thread_id, total_urls, current_inde
             print(f"[Thread {thread_id}] ⏭️  Skipped - already processed")
             return {'status': 'skipped', 'url': url}
         
-        driver = create_chrome_driver()
+        driver = create_chrome_driver(thread_id)
         wait = WebDriverWait(driver, 15)
         
         result = scrape_data(url, driver, wait)
@@ -568,7 +650,7 @@ def process_urls_multithreaded(urls, output_filename, file_exists):
         print("="*80)
 
 def main():
-    input_filename = 'dump.csv'
+    input_filename = 'hyderabad_software_companies.csv'
     
     if not os.path.exists(input_filename):
         print(f"Error: Input file '{input_filename}' not found!")
@@ -587,7 +669,7 @@ def main():
         print(f"Error reading CSV: {str(e)}")
         return
     
-    output_filename = 'dump_output.csv'
+    output_filename = 'Virinchi_Hyderabad.csv'
     file_exists = os.path.exists(output_filename)
     
     if file_exists:

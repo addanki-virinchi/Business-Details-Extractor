@@ -1,0 +1,17 @@
+get the only the software companies (Store_Type = Software company) and sort by pincode and get the validate email - suppose there can be email like support,sales,info 
+priority - any person > info>support> sales - name it 
+for sending email - we can use file called @generate_emai_content.py and @send_email.py 
+get the better implementation of these two files  or we can make it one 
+followup.py - if we didn't get the email response , we will follow up - instead of sending the documents again 
+
+to make this workflow easier for virinchi 
+actually virinchi manually rename files for each script to run 
+
+1)she get the raw data 
+2)add the column called pincodes , now she want to remove the feilds that has(Store_Type =! Software company )
+run the emails -@get_email_from_website.py
+3)after having the email -get the email that are actually matters - ignore emails like sales,support, 
+  if the email contain person name >> so lets say we have multiple valid email we can send -every validated email 
+4)dicard the data points - which don't have valid emails
+5) send the emails - reffer how she sends before @send_email
+6) follow up - she will manually name the file to followup 

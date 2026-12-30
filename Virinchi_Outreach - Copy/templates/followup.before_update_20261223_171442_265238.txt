@@ -1,0 +1,11 @@
+Subject: Re: {subject}
+
+Hi {company} Team,
+
+I'm following up on my earlier email (my resume and portfolio links are in the message below). I know inboxes get busy, so I'll keep this short.
+
+If there is an opening, or a project where Python, data engineering or automation support would help, I'd be glad to have a quick 15-minute call. If now isn't the right time, no problem at all, and I'd appreciate it if you could keep me in mind for the future.
+
+Best regards,
+Virinchi Addanki
++91 6300906085
